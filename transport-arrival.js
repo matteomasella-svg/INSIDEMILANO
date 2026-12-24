@@ -102,6 +102,33 @@
     }
   }
 
+  // ATM notice for 23 December 2026–6 January 2027, checked 24 December 2026.
+  // Keep this verification date separate from the evergreen arrival information.
+  function renderHolidayMobility(){
+    if(document.getElementById('atm-holidays')) return;
+    const source='https://www.atm.it/it/ViaggiaConNoi/InfoTraffico/Pagine/Natale,Capodanno,Epifaniaorarieservizidurantelefeste26.aspx';
+    const section=document.createElement('section');
+    section.id='atm-holidays'; section.className='tab-content space-y-6';
+    section.innerHTML=`<div class="ta-panel"><p class="ta-kicker">23 dicembre 2026 – 6 gennaio 2027</p><h2 class="ta-title">Mobilità durante le feste</h2><p class="ta-note">Verificato il 24/12/2026 · Orari locali di Milano.</p><div class="ta-actions" role="group" aria-label="Scegli il periodo"><button type="button" class="ta-btn" data-atm-page="natale" aria-pressed="true" aria-controls="atm-natale">Natale</button><button type="button" class="ta-btn" data-atm-page="capodanno" aria-pressed="false" aria-controls="atm-capodanno">Capodanno</button><button type="button" class="ta-btn" data-atm-page="calendario" aria-pressed="false" aria-controls="atm-calendario">Calendario metro</button></div></div>
+    <article id="atm-natale" class="ta-panel ta-tip" data-atm-panel="natale"><h3 class="ta-title">25 dicembre: 7:00–19:30 circa</h3><p class="ta-copy">Servizio ridotto a Natale. Controlla la prima e l’ultima corsa della tua linea prima di partire.</p><p class="ta-copy"><strong>Bus notturni sospesi nelle notti 24–25 e 25–26 dicembre.</strong> Radiobus sospesi nella notte 25–26.</p><div class="ta-actions">${button('Orari e avvisi ATM',source)}<button type="button" class="ta-btn" onclick="quickTab('arrival')">Arrivi e taxi</button></div></article>
+    <article id="atm-capodanno" class="ta-panel ta-tip" data-atm-panel="capodanno" hidden><h3 class="ta-title">31 dicembre: organizza il rientro</h3><p class="ta-copy">Duomo M1/M3 chiusa dalle 17:30 circa. Ultimi treni dalle stazioni del centro verso le 02:00: l’orario dipende dalla fermata e dalla direzione.</p><p class="ta-copy">Dopo la metro, bus NM1, NM2, NM3 e NM4: verifica fermate e tratte servite su ATM.</p><p class="ta-copy">Gobba, Famagosta, Lampugnano, Bisceglie e San Donato: parcheggi aperti fino alle 03:00.</p><div class="ta-actions">${button('Ultime corse e deviazioni ATM',source)}</div></article>
+    <article id="atm-calendario" class="ta-panel" data-atm-panel="calendario" hidden><h3 class="ta-title">Calendario metropolitane</h3><table class="ta-holiday-table"><thead><tr><th scope="col">Giorni</th><th scope="col">Servizio</th></tr></thead><tbody><tr><th scope="row">23–24 e 28–31 dicembre; 4–5 gennaio</th><td>Sabato; prolungamento il 31 dicembre.</td></tr><tr><th scope="row">25 dicembre</th><td>Natale: 7:00–19:30 circa.</td></tr><tr><th scope="row">26–27 dicembre; 2–3 e 6 gennaio</th><td>Festivo.</td></tr><tr><th scope="row">1 gennaio</th><td>M4/M5 festivo; M1/M2/M3 festivo speciale.</td></tr></tbody></table><p class="ta-copy"><strong>Bus, tram e filobus hanno eccezioni proprie</strong>, anche il 2, 4 e 5 gennaio: consulta la tua linea nell’avviso ATM.</p><p class="ta-copy">Cologno Nord, Gessate e San Leonardo: parcheggi gratuiti e aperti 24 ore dal 25 dicembre al 6 gennaio.</p><div class="ta-actions">${button('Calendario completo ATM',source)}</div></article>`;
+    document.querySelector('main')?.appendChild(section);
+    const style=document.createElement('style');
+    style.textContent='#atm-holidays [hidden]{display:none!important}#atm-holidays button[aria-pressed="true"]{background:#DB4F61;color:#fff;border-color:#DB4F61}.ta-holiday-table{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px;line-height:1.55}.ta-holiday-table th,.ta-holiday-table td{text-align:left;padding:12px 8px;vertical-align:top;border-bottom:1px solid rgba(255,255,255,.15)}.ta-holiday-table th{color:#BFEBFF}.ta-holiday-table th[scope="row"]{width:48%}';
+    document.head.appendChild(style);
+    section.querySelectorAll('[data-atm-page]').forEach(b=>b.addEventListener('click',()=>{
+      section.querySelectorAll('[data-atm-page]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+      section.querySelectorAll('[data-atm-panel]').forEach(x=>x.hidden=x.dataset.atmPanel!==b.dataset.atmPage);
+    }));
+    const menu=document.getElementById('mobile-menu');
+    if(menu){const o=document.createElement('option');o.value='atm-holidays';o.textContent='Mobilità · feste ATM';menu.insertBefore(o,menu.querySelector('option[value="arrival"]'));}
+    const home=document.querySelector('#home .guide-grid');
+    if(home){const b=document.createElement('button');b.type='button';b.className='guide-btn bg-[#DB4F61]';b.setAttribute('onclick',"quickTab('atm-holidays')");b.innerHTML='<span class="guide-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18l-2 3M16 18l2 3M9 15h.01M15 15h.01"/></svg></span><span><strong>Mobilità</strong><small>Natale, Capodanno, Epifania</small></span>';home.prepend(b);}
+    const arrival=document.querySelector('#arrival .ta-shell');
+    if(arrival){const notice=document.createElement('div');notice.className='ta-panel ta-tip';notice.innerHTML='<p class="ta-kicker">Feste 2026–2027</p><h3 class="ta-title">Prima di partire</h3><div class="ta-actions"><button type="button" class="ta-btn" onclick="quickTab(\'atm-holidays\')">Consulta le variazioni ATM</button></div>';arrival.prepend(notice);}
+  }
+
   function render(){
     injectStyles(); injectNavigation();
     if(document.getElementById('arrival')) return;
@@ -110,6 +137,7 @@
     const safety=document.getElementById('safety'); safety?safety.parentNode.insertBefore(section,safety):document.querySelector('main')?.appendChild(section);
     const select=section.querySelector('#ta-property-select'); const cards=[...section.querySelectorAll('.ta-property')];
     select?.addEventListener('change',()=>cards.forEach(c=>c.style.display=(select.value==='all'||c.dataset.property===select.value)?'':'none'));
+    renderHolidayMobility();
   }
 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',render); else render();
